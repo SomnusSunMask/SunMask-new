@@ -26,6 +26,12 @@ jobs:
           repository: SomnusSunMask/SunMask-iOS
           ref: ${{ github.event.inputs.branch || 'zusammenfuehrung' }}
 
+      - name: Java 17 einrichten (vor dem Bauen, Gradle braucht es)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -55,12 +61,6 @@ jobs:
 
       - name: Decode Keystore
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > sunmask-key.jks
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v3
-        with:
-          distribution: 'oracle'
-          java-version: '17'
 
       - name: Sign APK
         env:
