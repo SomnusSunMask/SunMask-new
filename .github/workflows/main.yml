@@ -1,6 +1,16 @@
-name: Build Flutter App
+name: Android-App bauen (Code aus SunMask-iOS)
+
+# Der App-Code liegt jetzt für iOS und Android gemeinsam in SomnusSunMask/SunMask-iOS.
+# Dieses Repository baut nur noch die signierte Android-Version, weil hier der
+# Signaturschlüssel als Secret hinterlegt ist.
 
 on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Zweig in SunMask-iOS, der gebaut werden soll"
+        required: true
+        default: "zusammenfuehrung"
   push:
     branches:
       - main
@@ -10,8 +20,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: App-Code aus SunMask-iOS holen
         uses: actions/checkout@v4
+        with:
+          repository: SomnusSunMask/SunMask-iOS
+          ref: ${{ github.event.inputs.branch || 'zusammenfuehrung' }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
