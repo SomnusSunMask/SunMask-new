@@ -10,7 +10,7 @@ on:
       branch:
         description: "Zweig in SunMask-iOS, der gebaut werden soll"
         required: true
-        default: "zusammenfuehrung"
+        default: "main"
   push:
     branches:
       - main
@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: SomnusSunMask/SunMask-iOS
-          ref: ${{ github.event.inputs.branch || 'zusammenfuehrung' }}
+          ref: ${{ github.event.inputs.branch || 'main' }}
 
       - name: Java 17 einrichten (vor dem Bauen, Gradle braucht es)
         uses: actions/setup-java@v4
