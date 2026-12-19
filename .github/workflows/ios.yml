@@ -1,56 +1,41 @@
-name: Build iOS App
+name: iOS-Bauprobe (Code aus SunMask-iOS, ohne Signatur)
+
+# Prüft nur, ob die iOS-App mit dem aktuellen Xcode baut (inkl. AlarmKit ab iOS 26).
+# Die echte App für TestFlight baut weiterhin Codemagic.
 
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: "Zweig in SunMask-iOS, der gebaut werden soll"
+        required: true
+        default: "main"
 
 jobs:
   build_ios:
-    name: Build iOS .ipa
-    runs-on: macos-latest
+    runs-on: macos-26
 
     steps:
-      - name: Checkout repository
+      - name: App-Code aus SunMask-iOS holen
         uses: actions/checkout@v4
+        with:
+          repository: SomnusSunMask/SunMask-iOS
+          ref: ${{ github.event.inputs.branch }}
 
-      - name: Set up Flutter
+      - name: Xcode-Version
+        run: xcodebuild -version
+
+      - name: Flutter einrichten
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.31.0-0.1.pre'
-          channel: 'beta'
+          channel: 'stable'
           cache: true
 
-      - name: Check Flutter & Dart Version
-        run: flutter doctor -v
-
-      - name: Install CocoaPods
-        run: sudo gem install cocoapods
-
-      - name: Clean iOS folder
-        run: flutter clean
-
-      - name: Delete iOS Pods and Podfile.lock
-        run: |
-          cd ios
-          rm -rf Pods
-          rm -f Podfile.lock
-
-      - name: Install dependencies
+      - name: Abhängigkeiten
         run: flutter pub get
 
-      - name: Generate App Icons
-        run: flutter pub run flutter_launcher_icons:main
+      - name: Dart prüfen
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/main.dart
 
-      - name: Install CocoaPods dependencies
-        run: |
-          cd ios
-          pod install
-
-      - name: Build iOS .ipa
-        run: |
-          flutter build ipa --release --export-options-plist=ios/Runner/ExportOptions.plist
-
-      - name: Upload IPA Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-build
-          path: build/ios/ipa/*.ipa
+      - name: iOS bauen (ohne Signatur)
+        run: flutter build ios --release --no-codesign
