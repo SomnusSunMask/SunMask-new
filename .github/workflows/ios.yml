@@ -48,6 +48,12 @@ jobs:
           name: project-pbxproj
           path: ios/Runner.xcodeproj/project.pbxproj
 
+      - name: Projektdatei ins Protokoll (base64)
+        run: |
+          echo "PBX-BEGIN"
+          base64 -i ios/Runner.xcodeproj/project.pbxproj | fold -w 76
+          echo "PBX-END"
+
       - name: Dart prüfen
         run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/main.dart
 
