@@ -34,6 +34,20 @@ jobs:
       - name: Abhängigkeiten
         run: flutter pub get
 
+      - name: Sperrbildschirm-Erweiterung ins Xcode-Projekt einfügen (falls noch nicht drin)
+        working-directory: ios
+        run: |
+          if [ -f ../tool/add_live_activity_target.rb ]; then
+            ruby -e 'require "xcodeproj"' 2>/dev/null || gem install xcodeproj --no-document
+            ruby ../tool/add_live_activity_target.rb
+          fi
+
+      - name: Projektdatei bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-pbxproj
+          path: ios/Runner.xcodeproj/project.pbxproj
+
       - name: Dart prüfen
         run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/main.dart
 
@@ -42,4 +56,5 @@ jobs:
 
       - name: AlarmKit nur schwach verlinkt? (sonst Absturz vor iOS 26)
         run: |
-          otool -l build/ios/iphoneos/Runner.app/Runner | grep -B2 "AlarmKit.framework" || echo "AlarmKit nicht verlinkt"
+          otool -l build/ios/iphoneos/Runner.app/Runner | grep -B2 "AlarmKit.framework\|ActivityKit.framework" || echo "nicht verlinkt"
+          ls build/ios/iphoneos/Runner.app/PlugIns 2>/dev/null || echo "keine Erweiterungen"
