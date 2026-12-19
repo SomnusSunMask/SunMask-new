@@ -42,4 +42,4 @@ jobs:
 
       - name: AlarmKit nur schwach verlinkt? (sonst Absturz vor iOS 26)
         run: |
-          otool -l build/ios/iphoneos/Runner.app/Runner | grep -B1 -A3 "AlarmKit" || echo "AlarmKit nicht verlinkt"
+          otool -l build/ios/iphoneos/Runner.app/Runner | grep -B2 "AlarmKit.framework" || echo "AlarmKit nicht verlinkt"
