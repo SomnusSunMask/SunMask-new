@@ -34,13 +34,14 @@ jobs:
       - name: Abhängigkeiten
         run: flutter pub get
 
-      - name: Sperrbildschirm-Erweiterung ins Xcode-Projekt einfügen (falls noch nicht drin)
+      - name: Erweiterungen ins Xcode-Projekt einfügen (falls noch nicht drin)
         working-directory: ios
         run: |
-          if [ -f ../tool/add_live_activity_target.rb ]; then
+          for f in ../tool/add_*_target.rb; do
+            [ -f "$f" ] || continue
             ruby -e 'require "xcodeproj"' 2>/dev/null || gem install xcodeproj --no-document
-            ruby ../tool/add_live_activity_target.rb
-          fi
+            ruby "$f"
+          done
 
       - name: Projektdatei bereitstellen
         uses: actions/upload-artifact@v4
