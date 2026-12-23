@@ -67,13 +67,18 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        # APK mit apksigner (Signatur-Schema v2/v3) – ab Android 11 bei targetSdk >= 30 Pflicht,
+        # sonst meldet Android beim Installieren "Fehler beim Parsen des Pakets". (Das AAB bleibt bei jarsigner.)
         run: |
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-            -keystore sunmask-key.jks \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            build/app/outputs/flutter-apk/app-release.apk \
-            "$KEY_ALIAS"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -f -p 4 build/app/outputs/flutter-apk/app-release.apk app-aligned.apk
+          "$BT/apksigner" sign --ks sunmask-key.jks \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass env:KEY_PASSWORD \
+            --out build/app/outputs/flutter-apk/app-release.apk app-aligned.apk
+          "$BT/apksigner" verify --verbose build/app/outputs/flutter-apk/app-release.apk | head -5
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
